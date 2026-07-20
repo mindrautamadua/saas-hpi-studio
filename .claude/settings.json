@@ -1,0 +1,49 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -f sql/2026-07-15_bpc_org_units.sql)",
+      "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -c \"NOTIFY pgrst, 'reload schema';\")",
+      "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres)",
+      "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -f sql/2026-07-15_engagement_org_unit.sql)",
+      "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -c \"\\\\d bpc_engagements\")",
+      "Bash(curl -s -o /dev/null -w \"GET /api/engagements → %{http_code}\\\\n\" http://127.0.0.1:3050/api/engagements)",
+      "Bash(curl -s -o /dev/null -w \"GET /rca \\(page\\) → %{http_code}\\\\n\" http://127.0.0.1:3050/rca)",
+      "Bash(curl -s -o /dev/null -w \"rollup GET \\(no session\\) → %{http_code}\\\\n\" \"http://127.0.0.1:3050/api/admin/org-units/rollup?companyId=x\")",
+      "Bash(curl -s -o /dev/null -w \"/admin/org-units page → %{http_code}\\\\n\" http://127.0.0.1:3050/admin/org-units)",
+      "Bash(curl -s -o /dev/null -w \"/rca/x → %{http_code}\\\\n\" http://127.0.0.1:3050/rca/x)",
+      "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -c \"SELECT relname, relrowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r' ORDER BY relname;\")",
+      "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -c \"SELECT table_name, grantee, privilege_type FROM information_schema.role_table_grants WHERE table_schema='public' AND grantee IN \\('anon','authenticated'\\) ORDER BY table_name, grantee;\")",
+      "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -c \"SELECT schemaname,tablename,policyname,roles,cmd,qual FROM pg_policies WHERE schemaname='public' ORDER BY tablename;\")",
+      "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -c \"SELECT table_name, grantee, string_agg\\(privilege_type,',' ORDER BY privilege_type\\) AS privs FROM information_schema.role_table_grants WHERE table_schema='public' AND grantee IN \\('anon','authenticated'\\) AND table_name LIKE 'bpc_%' GROUP BY table_name, grantee ORDER BY table_name, grantee;\")",
+      "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -c \"SELECT table_name, grantee, string_agg\\(privilege_type,',' ORDER BY privilege_type\\) AS privs FROM information_schema.role_table_grants WHERE table_schema='public' AND grantee IN \\('anon','authenticated'\\) AND table_name IN \\('employees','employee_position_history','employee_talent','employee_trainings','fso_bsc_mapping','functional_areas','functional_strategic_objective','kpi_risk_map','rjpp_risk','strategic_initiatives','user_companies','profiles','app_users','app_sessions'\\) GROUP BY table_name, grantee ORDER BY table_name, grantee;\")",
+      "Bash(awk '/FUNCTION public.app_login/,/\\\\$\\\\$;|LANGUAGE/' bem-hc-schema.sql)",
+      "Bash(awk '/FUNCTION public.app_session_user/,/LANGUAGE/' bem-hc-schema.sql)",
+      "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -c \"SELECT p.proname, pg_get_function_identity_arguments\\(p.oid\\) AS args, p.prosecdef AS secdef, array_to_string\\(p.proacl,' | '\\) AS acl FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.prosecdef ORDER BY p.proname;\")",
+      "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -c \"SELECT 'bpc_employees' t, count\\(*\\) FROM bpc_employees UNION ALL SELECT 'bpc_kpi_entries', count\\(*\\) FROM bpc_kpi_entries UNION ALL SELECT 'employees', count\\(*\\) FROM employees UNION ALL SELECT 'bpc_companies', count\\(*\\) FROM bpc_companies UNION ALL SELECT 'companies', count\\(*\\) FROM companies;\")",
+      "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -c \"SELECT company_id, count\\(*\\) FROM bpc_employees GROUP BY company_id; SELECT DISTINCT company_id, job_function FROM bpc_employees WHERE job_function<>'' LIMIT 3;\")",
+      "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -c ' *)",
+      "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -f sql/2026-07-15_lock_bpc_rpc_execute.sql)",
+      "Bash(psql \"postgresql://postgres:postgres@127.0.0.1:54322/postgres\" -A -F' | ')",
+      "Bash(psql \"postgresql://postgres:postgres@127.0.0.1:54322/postgres\" -f sql/2026-07-15_kpi_agregasi.sql)",
+      "Bash(psql \"postgresql://postgres:postgres@127.0.0.1:54322/postgres\" -A -F' | ' -c \"select agregasi, count\\(distinct kode_kpi\\) kpi_unik, count\\(*\\) n from bpc_kpi_entries group by agregasi order by n desc;\")",
+      "Bash(grep -n \"IMPORT_COLS =\\\\|placeholder={\\\\\"nik,\\\\|const \\\\[polaritas\\\\|const \\\\[bobot\\\\|function TrendTable\\\\|function TrendModal\\\\|AGG\\\\|agregasi\\\\|const AGG_LABEL\\\\|const MONTHS_ID\\\\|TrendTable points\\\\|<TrendChart\" src/app/admin/data/page.tsx)",
+      "Bash(awk '/PART B/,/^\\\\\\)/' seed_kpi_catalog_100_2026-06-11.sql)",
+      "Bash(awk '/PART B/,0' seed_kpi_catalog_100_2026-06-11.sql)",
+      "Bash(cd /Users/muhammadindrautama/Aplikasi/nexa-business-performance-consultant *)",
+      "WebFetch(domain:bank-nexa.vercel.app)",
+      "Bash(psql \"postgresql://postgres:postgres@127.0.0.1:54322/postgres\" -tAc \"SELECT 'kpi_reviews', count\\(*\\) FROM bpc_kpi_reviews UNION ALL SELECT 'engagements', count\\(*\\) FROM bpc_engagements UNION ALL SELECT 'solutions', count\\(*\\) FROM bpc_solutions;\")",
+      "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -tAc \"select schemaname, count\\(*\\) from pg_tables where schemaname in \\('public','auth','storage'\\) group by schemaname order by 1;\")",
+      "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -tAc \"select tablename from pg_tables where schemaname='public' order by 1;\")",
+      "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -tAc \"select count\\(*\\) from auth.users;\")",
+      "Bash(export CLOUD=\"postgresql://postgres.zlsbnvpdgzkpovqeuwbs:1ndr4z31N2026@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres\")",
+      "Bash(psql postgresql://postgres.zlsbnvpdgzkpovqeuwbs:1ndr4z31N2026@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres -tAc 'select version\\(\\);')",
+      "Bash(export LOCAL=\"postgresql://postgres:postgres@127.0.0.1:54322/postgres\")",
+      "Bash(psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -tAc 'select extname, extnamespace::regnamespace from pg_extension order by 1;')",
+      "Bash(psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -tAc 'select typname from pg_type t join pg_namespace n on n.oid=t.typnamespace where n.nspname='\\\\''public'\\\\'' and t.typtype in \\('\\\\''e'\\\\'','\\\\''c'\\\\'','\\\\''d'\\\\''\\) order by 1;')",
+      "Bash(pg_dump postgresql://postgres:postgres@127.0.0.1:54322/postgres --schema=public --no-owner --no-comments --quote-all-identifiers -f __TRACKED_VAR__/local_public.sql)"
+    ],
+    "additionalDirectories": [
+      "/Users/muhammadindrautama/Aplikasi/nexa-business-performance-consultant/src/app/api/admin/employees/[id]/kpis"
+    ]
+  }
+}
